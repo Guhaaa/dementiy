@@ -6,9 +6,11 @@ from types import SimpleNamespace
 import unittest
 
 os.environ.setdefault("TELEGRAM_BOT_TOKEN", "123456:TEST")
+os.environ.setdefault("PERSONA_DIR", "personas/maxim")
+os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 os.environ["LLM_PROVIDER"] = "codex"
 
-import maxim_bot  # noqa: E402
+from persona import bot as maxim_bot  # noqa: E402
 
 
 class DirectAddressTests(unittest.TestCase):

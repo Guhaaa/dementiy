@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
 from .engine import Engine, Incoming
-from .profile import Profile
+from .definition import load
 from .sender import NotImplementedSender
 
 
@@ -21,7 +21,7 @@ def ids(name: str) -> set[int]:
 
 def make_engine() -> Engine:
     root = os.environ["PERSONA_DIR"]
-    return Engine(Profile.load(os.path.join(root, "profile.json")), os.path.join(root, "data"),
+    return Engine(load(os.path.abspath(root)), os.path.join(root, "data"),
                   ids("INTERLOCUTORS"), ids("CHATS"), NotImplementedSender(),
                   os.getenv("WIKI_DAILY_SINCE", date.today().isoformat()))
 

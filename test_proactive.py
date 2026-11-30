@@ -5,7 +5,13 @@ import unittest
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from maxim_proactive import ProactiveState, build_task, clean_post, next_post_time
+from functools import partial
+
+from persona import proactive
+from persona.definition import load
+from persona.proactive import ProactiveState, clean_post, next_post_time
+
+build_task = partial(proactive.build_task, base=load("personas/maxim").task)
 
 TZ = ZoneInfo("Europe/Paris")
 

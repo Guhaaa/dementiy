@@ -20,4 +20,7 @@ data/
 *.swp
 
 # Личности: профили, архивы, вики
-personas/
+personas/*
+!personas/maxim/
+personas/*/data/
+env/

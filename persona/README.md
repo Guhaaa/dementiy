@@ -1,10 +1,10 @@
 # persona
 
-Ядро на модулях Дементия (`maxim_archive`, `maxim_sessions`, `maxim_wiki`) без имён: личность — данные в `personas/<имя>/` (в git не попадают).
+Код без имён. Личность — папка `personas/<имя>`: описание (файлы — в `persona/definition.py`) и `data/` — всё, что она накопила: архивы чатов, вики, поправки и утверждения владельца личности, сессии. Максим — `personas/maxim`. В git попадает только описание Максима, `data/` — никогда.
 
 - `persona.profile build` — профиль из выгрузок Telegram: метрики, обороты, примеры по собеседникам.
   Поле `character` правится руками и переживает пересборку.
-- `maxim_archive.py import EXPORT.json personas/<имя>/data` — история в архив.
+- `python3 -m persona.archive import EXPORT.json personas/<имя>/data` — история в архив.
 - `persona.engine` — архив, сессии Codex, вики, реакции, черновики.
 - `persona.sender.Sender` — интерфейс `send(chat_id, text, reply_to)` и `react(...)`; реализации нет.
 - Отправка идёт только через `Engine.approve(draft_id)`: решение за владельцем личности.
@@ -18,10 +18,13 @@
 
 ## Запуск бота с любой личностью
 
-1. `python3 -m persona.profile build personas/<имя>/profile.json EXPORT.json... --uid ID --name ИМЯ`
-2. `personas/<имя>/persona.json` (необязательно): падежи имени, обращения, интересы, правила, замена
-   целых текстов. Поля — в `persona/definition.py`. Для склонения глаголов и местоимений — `texts`.
-3. `personas/<имя>/.env` по образцу `.env.example`: свой токен бота и `PERSONA_DIR=/app/personas/<имя>`.
-4. `ENV_FILE=personas/<имя>/.env docker compose -p <имя> up -d --build` — свои тома, свой вход Codex.
+1. `personas/<имя>/`: `persona.json` и `system.md` либо `profile.json`
+   (`python3 -m persona.profile build personas/<имя>/profile.json EXPORT.json... --uid ID --name ИМЯ`).
+2. `mkdir personas/<имя>/data` — до первого запуска, иначе Docker создаст её от root.
+3. `env/<имя>.env` по образцу `.env.example`: свой токен бота. Не в папке личности: её видит Codex.
+4. `PERSONA=<имя> ENV_FILE=env/<имя>.env docker compose -p <имя> up -d --build`
 
-Без `PERSONA_DIR` запускается Максим.
+Без `PERSONA` compose запускает `maxim`.
+
+Перенос данных из старого тома: остановить бота, `docker compose build`,
+`./migrate-data dementiy_bot-data maxim`, запустить. Том остаётся резервом.

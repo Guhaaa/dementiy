@@ -1,15 +1,17 @@
 import random
 import unittest
 
-from maxim_style import (
-    BASE_SYSTEM_PROMPT,
-    FILM_QUOTES,
-    PHRASE_DICTIONARY,
-    build_system_prompt,
-    choose_film_cues,
-    choose_phrase_cue,
-    matching_phrase_cues,
-)
+from functools import partial
+
+from persona import style
+from persona.definition import load
+
+MAXIM = load("personas/maxim")
+BASE_SYSTEM_PROMPT, FILM_QUOTES, PHRASE_DICTIONARY = MAXIM.system, MAXIM.quotes, MAXIM.phrases
+build_system_prompt = partial(style.build_system_prompt, base=MAXIM.system)
+choose_film_cues = partial(style.choose_film_cues, quotes=MAXIM.quotes)
+choose_phrase_cue = partial(style.choose_phrase_cue, phrases=MAXIM.phrases)
+matching_phrase_cues = partial(style.matching_phrase_cues, phrases=MAXIM.phrases)
 
 
 class MaximStyleTests(unittest.TestCase):

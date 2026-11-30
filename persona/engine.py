@@ -13,12 +13,11 @@ import uuid
 from datetime import datetime, timezone
 
 from . import codex
-from maxim_archive import ChatArchive, record
-from .definition import safety, wiki_rules
-from .profile import Profile
+from .archive import ChatArchive, record
+from .definition import Persona
 from .sender import Sender
-from maxim_sessions import SESSION_PREAMBLE, ChatSessions, build_turn
-from maxim_wiki import Wiki
+from .sessions import SESSION_PREAMBLE, ChatSessions, build_turn
+from .wiki import Wiki
 
 REACT = re.compile(r"^\s*REACT:?[ \t]*([^\s#]+)[ \t]*\n?")
 REACT_HINT = ("Можешь поставить реакцию: первой строкой напиши REACT и один смайлик из "
@@ -58,14 +57,16 @@ class Draft:
 
 
 class Engine:
-    def __init__(self, profile: Profile, data_dir: str, interlocutors: set[int], chats: set[int],
+    def __init__(self, persona: Persona, data_dir: str, interlocutors: set[int], chats: set[int],
                  sender: Sender, wiki_since: str, run=codex.run):
-        self.profile, self.data_dir = profile, os.path.abspath(data_dir)
+        if persona.profile is None or persona.uid is None:
+            raise ValueError("черновикам нужен profile.json")
+        self.persona, self.profile, self.data_dir = persona, persona.profile, os.path.abspath(data_dir)
         self.interlocutors, self.chats, self.sender, self.run = interlocutors, chats, sender, run
         os.makedirs(self.data_dir, exist_ok=True)
         self.archive = ChatArchive(self.data_dir)
         self.sessions = ChatSessions(os.path.join(self.data_dir, "sessions.json"))
-        self.wiki = Wiki(self.data_dir, wiki_since, wiki_rules(profile.name, profile.uid))
+        self.wiki = Wiki(self.data_dir, wiki_since, persona.wiki_rules)
         self.drafts_path = os.path.join(self.data_dir, "drafts.json")
         self._lock = asyncio.Lock()
 
@@ -126,7 +127,7 @@ class Engine:
                 text = None
         turns = seen.get("turns", 0) + 1
         if text is None:
-            prompt = "\n\n".join([self.profile.system_prompt(m.user_id), safety(self.profile.name), SESSION_PREAMBLE, turn])
+            prompt = "\n\n".join([self.profile.system_prompt(m.user_id), self.persona.safety, SESSION_PREAMBLE, turn])
             text, thread = await self.run(prompt, workdir, session=True)
             turns = 1
         self.sessions.update(m.chat_id, thread_id=thread, turns=turns, last_id=m.message_id)

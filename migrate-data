@@ -1,0 +1,19 @@
+#!/bin/bash
+# Перенос данных из Docker-тома в personas/<имя>/data. Том не меняется и остаётся резервом.
+#   ./migrate-data <том> <имя личности>      бот должен быть остановлен
+set -euo pipefail
+VOLUME=$1; DEST="$(cd "$(dirname "$0")" && pwd)/personas/$2/data"
+DOCKER=${DOCKER:-docker}
+$DOCKER volume inspect "$VOLUME" >/dev/null
+if [ -n "$($DOCKER ps -q --filter "volume=$VOLUME")" ]; then
+    echo "Том занят работающим контейнером: сначала остановите бота." >&2; exit 1
+fi
+if [ -d "$DEST" ] && [ -n "$(ls -A "$DEST")" ]; then
+    echo "$DEST не пуст, ничего не делаю." >&2; exit 1
+fi
+mkdir -p "$DEST"
+$DOCKER run --rm --user 0 --network none --entrypoint sh -v "$VOLUME":/from:ro -v "$DEST":/to "${IMAGE:-persona-bot}" -c '
+    cp -a /from/. /to/
+    sums() { cd "$1" && find . -type f -exec sha256sum {} + | sort; }
+    [ "$(sums /from)" = "$(sums /to)" ] || { echo "Суммы не совпали." >&2; exit 1; }
+    echo "Перенесено и сверено файлов: $(find /to -type f | wc -l)"'

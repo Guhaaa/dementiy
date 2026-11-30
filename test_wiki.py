@@ -3,7 +3,8 @@ import os
 import tempfile
 import unittest
 
-from maxim_wiki import HISTORY, MAX_BATCH_CHARS, Wiki, broken_links, format_batch, message_lines
+from persona.definition import load
+from persona.wiki import HISTORY, MAX_BATCH_CHARS, Wiki, broken_links, format_batch, message_lines
 
 
 def rec(i, date, who="Женя", text="привет", **kw):
@@ -28,7 +29,7 @@ class WikiTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.wiki = Wiki(self.tmp.name, "2026-11-04")
+        self.wiki = Wiki(self.tmp.name, "2026-11-04", load("personas/maxim").wiki_rules)
         self.wiki.prepare()
         self.wiki.set_title(-100, "ИИ")
 
@@ -52,7 +53,7 @@ class WikiTests(unittest.TestCase):
         self.assertIn("строго по порядку", prompt)
         self.assertIn("[2025-03-01 10:00 #1 Женя (id 7)]: привет", texts[0])
         self.assertEqual(os.listdir(os.path.join(self.wiki.root, "_inbox")), [])
-        again = Wiki(self.tmp.name, "2026-11-04")  # состояние переживает перезапуск
+        again = Wiki(self.tmp.name, "2026-11-04", load("personas/maxim").wiki_rules)  # состояние переживает перезапуск
         self.assertEqual(again.pending({-100: records}, "2026-11-11"), [])
 
     def test_lint_gets_broken_links_and_runs_weekly(self):

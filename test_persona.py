@@ -1,4 +1,4 @@
-import json, os, tempfile, unittest
+import json, os, tempfile, unittest, unittest.mock
 from persona.definition import load
 from persona.engine import Engine, Incoming
 from persona.profile import Profile, build
@@ -18,7 +18,8 @@ class T(unittest.IsolatedAsyncioTestCase):
         async def run(prompt, workdir, **kw):
             self.calls.append((prompt, kw)); return self.answer, "t1"
         self.dir = tempfile.mkdtemp(); self.sink = Sink()
-        self.e = Engine(P, self.dir, {7}, {-100}, self.sink, "2026-01-01", run)
+        home = tempfile.mkdtemp(); P.save(os.path.join(home, "profile.json"))
+        self.e = Engine(load(home), self.dir, {7}, {-100}, self.sink, "2026-01-01", run)
     def msg(self, i=1, uid=7, chat=-100):
         return Incoming(chat, i, uid, "X", "привет", "2026-12-01T10:00:00+03:00")
     async def test_only_interlocutor_and_chat(self):
@@ -52,7 +53,7 @@ class T(unittest.IsolatedAsyncioTestCase):
     async def test_wiki_rules_are_for_this_persona(self):
         self.e.wiki.prepare()
         with open(os.path.join(self.e.wiki.root, "AGENTS.md")) as f: text = f.read()
-        self.assertIn("N (id 1)", text); self.assertNotIn("{name}", text)
+        self.assertIn("Telegram id: 1.", text); self.assertNotIn("{name}", text)
     def test_incoming_is_validated(self):
         for bad in ({"date": "2026-12-01T10:00:00"}, {"message_id": "1"}):
             with self.assertRaises(ValueError):
@@ -76,28 +77,41 @@ class Definition(unittest.TestCase):
         P.save(os.path.join(d, "profile.json"))
         with open(os.path.join(d, "persona.json"), "w") as f:
             json.dump(config, f)
-        return load(d)
+        return d
 
-    def test_default_is_maxim(self):
-        p = load("")
+    def test_persona_is_required(self):
+        with unittest.mock.patch.dict(os.environ, {"PERSONA_DIR": ""}), self.assertRaises(ValueError):
+            load()
+
+    def test_maxim_is_plain_data(self):
+        p = load("personas/maxim")
         self.assertIsNone(p.profile)
-        self.assertTrue(p.cues and p.call.search("Дементию привет"))
+        self.assertTrue(p.phrases and p.quotes and p.call.search("Дементию привет"))
+        self.assertFalse(p.call.search("Макс, глянь"))
+        self.assertTrue(p.address.search("Макс, глянь"))
+        self.assertTrue(p.data_dir.endswith("personas/maxim/data"))
 
-    def test_no_maxim_left_in_texts(self):
-        p = self.make(cases={"nom": "Аня", "gen": "Ани", "dat": "Ане"})
-        for text in (p.task, p.extract, p.wiki_rules, p.overrides_heading, p.overrides_intro,
-                     p.system_prompt("", 7)):
-            self.assertNotRegex(text, r"Максим|Дементьев")
-        self.assertIn("от имени Ани", p.extract)
-        self.assertNotIn("Франции", p.task)
+    def test_every_text_is_rendered_for_the_persona(self):
+        p = load(self.make(name="Аня", gender="f", cases={"gen": "Ани", "dat": "Ане", "prep": "Ане"}))
+        for text in (p.task, p.extract, p.wiki_rules, p.overrides_heading, p.overrides_intro, p.system):
+            self.assertNotRegex(text, r"Максим|Дементьев|\{\{")
+        self.assertIn("самой Ани", p.extract)
+        self.assertIn("Аня сама дала", p.overrides_intro)
+        self.assertIn("## Безопасность", p.system)
+        self.assertEqual((p.phrases, p.quotes), ((), ()))
 
-    def test_safety_is_kept_even_with_custom_system(self):
-        p = self.make(texts={"system": "Ты Аня."})
-        prompt = p.system_prompt("")
-        self.assertTrue(prompt.startswith("Ты Аня."))
-        self.assertIn("## Безопасность", prompt)
+    def test_own_system_must_keep_safety(self):
+        d = self.make()
+        for text, ok in (("Ты N.", False), ("Ты N.\n{{safety}}", True)):
+            with open(os.path.join(d, "system.md"), "w") as f:
+                f.write(text)
+            if ok:
+                self.assertIn("## Безопасность", load(d).system)
+            else:
+                with self.assertRaises(ValueError):
+                    load(d)
 
     def test_aliases_and_unknown_fields(self):
-        self.assertTrue(self.make(aliases=["ань?ка"]).call.search("Анька, привет"))
+        self.assertTrue(load(self.make(aliases=["ань?ка"])).call.search("Анька, привет"))
         with self.assertRaises(ValueError):
-            self.make(alias=["x"])
+            load(self.make(alias=["x"]))
