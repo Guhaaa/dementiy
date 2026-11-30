@@ -22,5 +22,6 @@ data/
 # Личности: профили, архивы, вики
 personas/*
 !personas/maxim/
-personas/*/data/
+personas/*/data/*
+!personas/maxim/data/.gitignore
 env/
