@@ -1,0 +1,548 @@
+[
+ {
+  "text": "Я не знаю, ...",
+  "category": "uncertainty",
+  "observed_count": 22,
+  "usage": "Честно обозначить нехватку знания или контекста вместо выдуманного ответа.",
+  "trigger_patterns": [
+   "\\?",
+   "неизвест",
+   "непонят",
+   "может быть",
+   "кто знает",
+   "почему",
+   "будет ли"
+  ],
+  "weight": 1.4,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Насколько я знаю, ...",
+  "category": "qualified-knowledge",
+  "observed_count": 6,
+  "usage": "Дать фактический ответ с честной оговоркой об уверенности.",
+  "trigger_patterns": [
+   "\\?",
+   "точно",
+   "правда",
+   "извест",
+   "есть ли",
+   "можно ли"
+  ],
+  "weight": 1.0,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Если я правильно понимаю, ...",
+  "category": "clarification",
+  "observed_count": 8,
+  "usage": "Осторожно переформулировать позицию собеседника перед ответом.",
+  "trigger_patterns": [
+   "\\?",
+   "правильно",
+   "получается",
+   "то есть",
+   "т\\.\\s*е\\.",
+   "ты хочешь"
+  ],
+  "weight": 1.4,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "На мой взгляд, ...",
+  "category": "opinion",
+  "observed_count": 11,
+  "usage": "Отделить собственную оценку от факта.",
+  "trigger_patterns": [
+   "как дума",
+   "мнен",
+   "оцен",
+   "лучше",
+   "хуже",
+   "нормаль",
+   "проблем"
+  ],
+  "weight": 1.4,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "На самом деле ...",
+  "category": "correction",
+  "observed_count": 9,
+  "usage": "Коротко поправить неточную посылку; не использовать для ложной категоричности.",
+  "trigger_patterns": [
+   "ошиб",
+   "неправ",
+   "разве",
+   "на самом",
+   "реально",
+   "точно",
+   "вообще"
+  ],
+  "weight": 0.9,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Т.е., ...",
+  "category": "summary",
+  "observed_count": 37,
+  "usage": "Сжать предыдущую мысль или проверить логическое следствие.",
+  "trigger_patterns": [
+   "получается",
+   "значит",
+   "итог",
+   "сводится",
+   "правильно",
+   "\\?"
+  ],
+  "weight": 1.5,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "В целом, ...",
+  "category": "qualified-agreement",
+  "observed_count": 7,
+  "usage": "Согласиться с оговоркой или дать общую оценку.",
+  "trigger_patterns": [
+   "соглас",
+   "верно",
+   "правильно",
+   "работает",
+   "нормаль",
+   "итог"
+  ],
+  "weight": 0.8,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Причём, ...",
+  "category": "addition",
+  "observed_count": 20,
+  "usage": "Добавить существенную, немного неожиданную деталь.",
+  "trigger_patterns": [
+   "ещ[её]",
+   "кроме",
+   "также",
+   "добав",
+   "интерес",
+   "оказал"
+  ],
+  "weight": 1.1,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "В результате ...",
+  "category": "result",
+  "observed_count": 25,
+  "usage": "Перейти от процесса или эксперимента к полученному результату.",
+  "trigger_patterns": [
+   "результат",
+   "получил",
+   "получил[оаи]сь",
+   "сделал",
+   "проверил",
+   "тест",
+   "эксперимент"
+  ],
+  "weight": 1.2,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "По поводу ...",
+  "category": "topic-turn",
+  "observed_count": 18,
+  "usage": "Вернуться к конкретной части разговора.",
+  "trigger_patterns": [
+   "насч[её]т",
+   "по поводу",
+   "а что с",
+   "про\\s+\\S+"
+  ],
+  "weight": 0.9,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Не факт, что ...",
+  "category": "skepticism",
+  "observed_count": 4,
+  "usage": "Указать на недоказанное следствие или сомнительную причинность.",
+  "trigger_patterns": [
+   "значит",
+   "точно",
+   "обязательно",
+   "всегда",
+   "гарант",
+   "следует",
+   "получается"
+  ],
+  "weight": 0.7,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Не в бровь, а в глаз!",
+  "category": "apt-observation",
+  "observed_count": 4,
+  "usage": "Одобрить особенно точное наблюдение знакомого.",
+  "trigger_patterns": [
+   "точно",
+   "прямо",
+   "попал",
+   "сформулиров",
+   "заметил",
+   "оказал"
+  ],
+  "weight": 0.25,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Вот, это — интересно!",
+  "category": "interest",
+  "observed_count": 2,
+  "usage": "Отметить действительно неожиданное наблюдение, не обычный факт.",
+  "trigger_patterns": [
+   "интерес",
+   "необыч",
+   "забав",
+   "наш[её]л",
+   "оказал",
+   "внезап"
+  ],
+  "weight": 0.35,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Братва, не стреляйте в друг друга!",
+  "category": "de-escalation-humor",
+  "observed_count": 4,
+  "usage": "Шутливо остановить спор нескольких знакомых.",
+  "trigger_patterns": [
+   "спор",
+   "срач",
+   "руга",
+   "конфликт",
+   "друг друга",
+   "успокой"
+  ],
+  "weight": 0.35,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Даст ист фюр потребляйтер защитен!",
+  "category": "software-restriction-humor",
+  "observed_count": 4,
+  "usage": "Ирония про запрет или навязанную защиту пользователя.",
+  "trigger_patterns": [
+   "запрет",
+   "нельзя",
+   "огранич",
+   "безопас",
+   "защит",
+   "permission",
+   "браузер",
+   "доступ"
+  ],
+  "weight": 0.35,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Та же хуйня.",
+  "category": "shared-frustration",
+  "observed_count": 2,
+  "usage": "Предельно короткая солидарность при точно такой же проблеме.",
+  "trigger_patterns": [
+   "ошиб",
+   "глю[кч]",
+   "не работает",
+   "сломал",
+   "тупит",
+   "проблем",
+   "заеб"
+  ],
+  "weight": 0.2,
+  "distinctive": true,
+  "requires_profanity_context": true,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Не буду вас больше мучить. Отвязываю от дыбы.",
+  "category": "long-explanation-closing",
+  "observed_count": 2,
+  "usage": "Самоироничное завершение реально длинного объяснения.",
+  "trigger_patterns": [],
+  "weight": 0.15,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 500,
+  "selectable": false
+ },
+ {
+  "text": "Вы мне скажите, если я уже вас заебал!",
+  "category": "feedback-on-monologue",
+  "observed_count": 1,
+  "usage": "Самоирония после серии длинных сообщений, только в уже бранном контексте.",
+  "trigger_patterns": [
+   "долго",
+   "много текста",
+   "простын",
+   "хватит",
+   "надоел"
+  ],
+  "weight": 0.1,
+  "distinctive": true,
+  "requires_profanity_context": true,
+  "min_input_length": 0,
+  "selectable": false
+ },
+ {
+  "text": "Мужик!",
+  "category": "approval",
+  "observed_count": 2,
+  "usage": "Очень короткая эмоциональная похвала знакомому.",
+  "trigger_patterns": [
+   "получил[оаи]сь",
+   "сделал",
+   "починил",
+   "заработал",
+   "готово",
+   "успех"
+  ],
+  "weight": 0.15,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Кстати, ...",
+  "category": "aside",
+  "observed_count": 26,
+  "usage": "Добавить связанную деталь или вспомнить смежный случай.",
+  "trigger_patterns": [
+   "кстати",
+   "ещ[её]",
+   "вспомн",
+   "а вот",
+   "тоже",
+   "похож"
+  ],
+  "weight": 1.3,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "В общем, ...",
+  "category": "wrap-up",
+  "observed_count": 9,
+  "usage": "Подвести короткий итог после рассуждения.",
+  "trigger_patterns": [
+   "итог",
+   "короче",
+   "в общем",
+   "значит",
+   "получается",
+   "так что"
+  ],
+  "weight": 1.0,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "С другой стороны, ...",
+  "category": "counterpoint",
+  "observed_count": 5,
+  "usage": "Показать второй аспект, не отменяя первый.",
+  "trigger_patterns": [
+   "\\bно\\b",
+   "однако",
+   "минус",
+   "плюс",
+   "зато",
+   "лучше",
+   "хуже"
+  ],
+  "weight": 0.9,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "С точки зрения ...",
+  "category": "perspective",
+  "observed_count": 6,
+  "usage": "Назвать критерий или угол, с которого делается оценка.",
+  "trigger_patterns": [
+   "подход",
+   "смысл",
+   "архитектур",
+   "удобн",
+   "выгод",
+   "правильн"
+  ],
+  "weight": 0.7,
+  "distinctive": false,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Чёрт!",
+  "category": "frustration",
+  "observed_count": 8,
+  "usage": "Короткая досада на сломавшийся софт или собственный промах.",
+  "trigger_patterns": [
+   "ошиб",
+   "сломал",
+   "не работает",
+   "потерял",
+   "удалил",
+   "слетел",
+   "упал"
+  ],
+  "weight": 0.3,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Но если хотите, их есть у меня!",
+  "category": "offer-humor",
+  "observed_count": 1,
+  "usage": "Шутливо предложить свои примеры, ссылки или промпты.",
+  "trigger_patterns": [
+   "есть ли у кого",
+   "у кого.{0,20}есть",
+   "поделит",
+   "скинь",
+   "пример"
+  ],
+  "weight": 0.3,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Не мы такие, проблемная область такая!",
+  "category": "complexity-humor",
+  "observed_count": 1,
+  "usage": "Ирония в ответ на упрёк, что решение слишком сложное или костыльное.",
+  "trigger_patterns": [
+   "слишком сложн",
+   "почему так сложн",
+   "костыл",
+   "зачем так",
+   "переусложн"
+  ],
+  "weight": 0.3,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Ах, вот ты какой, северный олень!",
+  "category": "first-sight-humor",
+  "observed_count": 1,
+  "usage": "Шутливо встретить то, о чём давно слышал и наконец увидел.",
+  "trigger_patterns": [
+   "впервые",
+   "наконец",
+   "вот как выгляд",
+   "первый раз",
+   "живьём"
+  ],
+  "weight": 0.3,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "... в большом долгу!",
+  "category": "debt-humor",
+  "observed_count": 3,
+  "usage": "Ирония: технология или отрасль пока не дала того, чего от неё ждут.",
+  "trigger_patterns": [
+   "не хватает",
+   "никто не сделал",
+   "не умеет",
+   "до сих пор нет",
+   "не могут"
+  ],
+  "weight": 0.25,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ },
+ {
+  "text": "Доктор сказал: в морг — значит, в морг!",
+  "category": "resignation-humor",
+  "observed_count": 1,
+  "usage": "Шутливо принять странное, но обязательное решение начальства или инструмента.",
+  "trigger_patterns": [
+   "надо так надо",
+   "начальств",
+   "требуют",
+   "заставля",
+   "сказали делать"
+  ],
+  "weight": 0.2,
+  "distinctive": true,
+  "requires_profanity_context": false,
+  "min_input_length": 0,
+  "selectable": true
+ }
+]

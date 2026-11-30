@@ -5,11 +5,11 @@ grep'ом: не было ли уже этой новости, и даёт ссы
 Бот дописывает каждое сообщение группы; старую историю добавляет импорт
 выгрузки Telegram (JSON из Telegram Desktop):
 
-    python3 maxim_archive.py import result.json [DATA_DIR]
+    python3 -m persona.archive import result.json [DATA_DIR]
 
 uid авторов в старые записи (из выгрузки по id сообщения и из лога бота по имени):
 
-    python3 maxim_archive.py fill-uids DATA_DIR BOT_ID result.json|- data/logs/bot.log...
+    python3 -m persona.archive fill-uids DATA_DIR BOT_ID result.json|- data/logs/bot.log...
 """
 
 from __future__ import annotations

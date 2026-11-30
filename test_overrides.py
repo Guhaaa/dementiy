@@ -2,8 +2,8 @@ import os
 import tempfile
 import unittest
 
-from maxim_overrides import MAX_RULES, Correction, Overrides, PendingCorrections, parse_correction
-from maxim_style import build_system_prompt
+from persona.overrides import MAX_RULES, Correction, Overrides, PendingCorrections, parse_correction
+from persona.style import build_system_prompt
 
 
 class OverridesTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 import unittest
 
-from maxim_format import md_to_telegram_html as md
+from persona.format import md_to_telegram_html as md
 
 
 class MarkdownToHtmlTests(unittest.TestCase):

@@ -5,10 +5,12 @@ import tempfile
 import unittest
 
 os.environ.setdefault("TELEGRAM_BOT_TOKEN", "123456:TEST")
+os.environ.setdefault("PERSONA_DIR", "personas/maxim")
+os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 os.environ["LLM_PROVIDER"] = "codex"
 
-import maxim_bot  # noqa: E402
-from maxim_sessions import ChatSessions, build_turn  # noqa: E402
+from persona import bot as maxim_bot  # noqa: E402
+from persona.sessions import ChatSessions, build_turn  # noqa: E402
 
 # Фейковый codex: на новую сессию печатает thread_id, на resume — отвечает с номером сессии
 FAKE_CODEX = """#!/bin/sh
@@ -60,7 +62,7 @@ class SessionFlowTests(unittest.TestCase):
             maxim_bot.CODEX_BIN = fake
             maxim_bot.DATA_DIR = tmp
             maxim_bot.chat_sessions = ChatSessions(os.path.join(tmp, "s.json"))
-            engine = maxim_bot.MaximResponseEngine()
+            engine = maxim_bot.PersonaResponseEngine()
             ctx = [{"from": "Женя", "text": "привет", "date": "2026-11-04T10:00:00"}]
             first = asyncio.run(engine._generate_session(-5, "как дела?", ctx, ""))
             second = asyncio.run(engine._generate_session(-5, "а сейчас?", ctx, ""))
@@ -90,7 +92,7 @@ class ContextAndLinksTests(unittest.TestCase):
         maxim_bot.DATA_DIR = self.tmp.name
         maxim_bot.chat_sessions = ChatSessions(os.path.join(self.tmp.name, "s.json"))
         os.environ["CODEX_LOG"] = os.path.join(self.tmp.name, "log")
-        self.engine = maxim_bot.MaximResponseEngine()
+        self.engine = maxim_bot.PersonaResponseEngine()
 
     def tearDown(self):
         self.tmp.cleanup()

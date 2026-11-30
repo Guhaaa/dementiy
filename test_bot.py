@@ -6,9 +6,11 @@ from types import SimpleNamespace
 import unittest
 
 os.environ.setdefault("TELEGRAM_BOT_TOKEN", "123456:TEST")
+os.environ.setdefault("PERSONA_DIR", "personas/maxim")
+os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 os.environ["LLM_PROVIDER"] = "codex"
 
-import maxim_bot  # noqa: E402
+from persona import bot as maxim_bot  # noqa: E402
 
 
 class DirectAddressTests(unittest.TestCase):
@@ -19,10 +21,10 @@ class DirectAddressTests(unittest.TestCase):
 
     def test_dementiy_all_cases(self):
         for text in ("Дементий, ты где?", "спроси дементия", "@дементию", "с Дементием", "о дементии"):
-            self.assertTrue(maxim_bot.DEMENTIY_RE.search(text), text)
+            self.assertTrue(maxim_bot.persona.call.search(text), text)
 
     def test_maxim_is_not_direct_address(self):
-        self.assertIsNone(maxim_bot.DEMENTIY_RE.search("Максим, Макс, глянь"))
+        self.assertIsNone(maxim_bot.persona.call.search("Максим, Макс, глянь"))
 
     def test_direct_response_skips_cooldown(self):
         limiter = maxim_bot.RateLimiter()
@@ -193,7 +195,7 @@ class CodexProviderTests(unittest.TestCase):
                 )
             os.chmod(fake, os.stat(fake).st_mode | stat.S_IEXEC)
             maxim_bot.CODEX_BIN = fake
-            engine = maxim_bot.MaximResponseEngine()
+            engine = maxim_bot.PersonaResponseEngine()
             answer = asyncio.run(engine._generate_codex("как дела?", [], "system"))
         self.assertEqual(answer, "Т.е. работает.")
 
@@ -210,7 +212,7 @@ class CodexProviderTests(unittest.TestCase):
                 )
             os.chmod(fake, os.stat(fake).st_mode | stat.S_IEXEC)
             maxim_bot.CODEX_BIN = fake
-            engine = maxim_bot.MaximResponseEngine()
+            engine = maxim_bot.PersonaResponseEngine()
             with_web = asyncio.run(engine._codex_exec("x", web_search=True))
             without = asyncio.run(engine._codex_exec("x"))
         self.assertEqual(with_web, "mcp hint")
@@ -227,7 +229,7 @@ class CodexProviderTests(unittest.TestCase):
                 )
             os.chmod(fake, os.stat(fake).st_mode | stat.S_IEXEC)
             maxim_bot.CODEX_BIN = fake
-            engine = maxim_bot.MaximResponseEngine()
+            engine = maxim_bot.PersonaResponseEngine()
             argv, _ = asyncio.run(engine._codex_run(
                 "x", tmp, session=True, resume="T", images=["/a.jpg", "/b.png"]))
         self.assertTrue(argv.endswith("resume T --image=/a.jpg --image=/b.png -"), argv)

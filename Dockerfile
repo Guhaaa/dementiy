@@ -22,10 +22,11 @@ ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     CODEX_HOME=/home/node/.codex
 
-COPY maxim_bot.py maxim_style.py maxim_overrides.py maxim_proactive.py maxim_sessions.py maxim_format.py maxim_archive.py maxim_wiki.py ./
+COPY persona ./persona
+COPY personas/maxim ./personas/maxim
 
 # Пользователь node (uid 1000) уже есть в базовом образе
 RUN mkdir -p /home/node/.codex /app/data && chown node:node /home/node/.codex /app/data
 USER node
 
-CMD ["python3", "maxim_bot.py"]
+CMD ["python3", "-m", "persona.bot"]

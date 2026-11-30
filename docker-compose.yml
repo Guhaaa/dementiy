@@ -1,15 +1,21 @@
 services:
   bot:
     build: .
-    image: maxim-bot
-    env_file: .env
+    image: persona-bot
+    # Другая личность: PERSONA=<имя> ENV_FILE=env/<имя>.env docker compose -p <имя> up -d
+    env_file: ${ENV_FILE:-.env}
     environment:
+      PERSONA_DIR: personas/${PERSONA:-maxim}
+      # Старый DATA_DIR из .env не должен увести память из папки личности
+      DATA_DIR: /app/personas/${PERSONA:-maxim}/data
       LLM_PROVIDER: ${LLM_PROVIDER:-codex}
     volumes:
       # Вход Codex по подписке ChatGPT: docker compose run --rm bot codex login --device-auth
       - codex-home:/home/node/.codex
-      # Поправки Максима, утверждённые кнопкой в чате
-      - bot-data:/app/data
+      # Личность (только чтение) и всё, что она накопила: память, поправки, вики.
+      # Чужие личности и токены в контейнер не попадают: Codex читает любой путь.
+      - ./personas/${PERSONA:-maxim}:/app/personas/${PERSONA:-maxim}:ro
+      - ./personas/${PERSONA:-maxim}/data:/app/personas/${PERSONA:-maxim}/data
     # Песочнице codex (bubblewrap) нужны user namespaces. Без этих опций
     # Docker их запрещает, и `codex exec --sandbox read-only` падает.
     security_opt:
@@ -19,4 +25,3 @@ services:
 
 volumes:
   codex-home:
-  bot-data:

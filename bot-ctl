@@ -17,7 +17,7 @@ cd "$(dirname "$0")"
 
 SERVICE_NAME="maxim-bot"
 PYTHON="${PYTHON:-python3}"
-BOT_SCRIPT="./maxim_bot.py"
+BOT_SCRIPT="persona.bot"
 ENV_FILE="./.env"
 
 # Цвета
@@ -66,7 +66,7 @@ run_direct() {
     setup_venv
     echo -e "${GREEN}[START]${NC} Запускаю бота в фоне (nohup)..."
     source venv/bin/activate
-    nohup $PYTHON "$BOT_SCRIPT" > logs/bot.log 2>&1 &
+    nohup $PYTHON -m "$BOT_SCRIPT" > logs/bot.log 2>&1 &
     echo $! > maxim-bot.pid
     sleep 1
     if kill -0 "$(cat maxim-bot.pid)" 2>/dev/null; then
@@ -118,7 +118,7 @@ Type=simple
 User=${current_user}
 WorkingDirectory=${current_dir}
 EnvironmentFile=${current_dir}/.env
-ExecStart=${current_dir}/venv/bin/python ${current_dir}/maxim_bot.py
+ExecStart=${current_dir}/venv/bin/python -m persona.bot
 Restart=always
 RestartSec=10
 StandardOutput=append:${current_dir}/logs/bot.log

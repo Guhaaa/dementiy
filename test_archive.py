@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 
-from maxim_archive import ChatArchive, flatten_export_text, message_link_base, record, uids_from_logs
+from persona.archive import ChatArchive, flatten_export_text, message_link_base, record, uids_from_logs
 
 EXPORT = {
     "id": 2497337650,
