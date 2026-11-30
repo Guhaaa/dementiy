@@ -23,6 +23,7 @@ ENV PATH=/opt/venv/bin:$PATH \
     CODEX_HOME=/home/node/.codex
 
 COPY maxim_bot.py maxim_style.py maxim_overrides.py maxim_proactive.py maxim_sessions.py maxim_format.py maxim_archive.py maxim_wiki.py ./
+COPY persona ./persona
 
 # Пользователь node (uid 1000) уже есть в базовом образе
 RUN mkdir -p /home/node/.codex /app/data && chown node:node /home/node/.codex /app/data

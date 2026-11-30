@@ -149,7 +149,8 @@ def broken_links(root: str) -> list[str]:
 
 
 class Wiki:
-    def __init__(self, data_dir: str, daily_since: str):
+    def __init__(self, data_dir: str, daily_since: str, rules: str = RULES):
+        self.rules = rules
         self.root = os.path.abspath(os.path.join(data_dir, "wiki"))
         self.daily_since = daily_since
         self.state_path = os.path.join(os.path.abspath(data_dir), "wiki-state.json")
@@ -178,7 +179,7 @@ class Wiki:
         """Папка вики и актуальные правила (AGENTS.md переписывается при каждом запуске)."""
         os.makedirs(os.path.join(self.root, "_inbox"), exist_ok=True)
         with open(os.path.join(self.root, "AGENTS.md"), "w", encoding="utf-8") as f:
-            f.write(RULES)
+            f.write(self.rules)
 
     def set_title(self, chat_id: int, title: str) -> None:
         if title and self.titles.get(str(chat_id)) != title:
