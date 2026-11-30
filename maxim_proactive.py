@@ -81,9 +81,10 @@ def next_post_time(
     return window_start + timedelta(hours=rng.uniform(0, end_hour - start_hour))
 
 
-def build_task(recent: list[str], topics: str = "", rng: random.Random | None = None) -> str:
+def build_task(recent: list[str], topics: str = "", rng: random.Random | None = None,
+               base: str = PROACTIVE_TASK) -> str:
     """topics — темы чата, заданные вручную (PROACTIVE_TOPICS); они важнее догадок по истории."""
-    task = f"{PROACTIVE_TASK}\n\nВид находки на этот раз: {pick_angle(rng)}."
+    task = f"{base}\n\nВид находки на этот раз: {pick_angle(rng)}."
     if domains := recent_domains(recent):
         task += f"\nИсточник возьми с другого сайта, не с {', '.join(domains)}: там были прошлые посты."
     if topics:

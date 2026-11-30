@@ -14,25 +14,15 @@ from datetime import datetime, timezone
 
 from . import codex
 from maxim_archive import ChatArchive, record
+from .definition import safety, wiki_rules
 from .profile import Profile
 from .sender import Sender
 from maxim_sessions import SESSION_PREAMBLE, ChatSessions, build_turn
-from maxim_wiki import RULES, Wiki
+from maxim_wiki import Wiki
 
 REACT = re.compile(r"^\s*REACT:?[ \t]*([^\s#]+)[ \t]*\n?")
 REACT_HINT = ("Можешь поставить реакцию: первой строкой напиши REACT и один смайлик из "
               "👍 ❤ 🔥 😁 🤣 🤔 👌 🗿 😈 👀. Если слов не нужно, дальше напиши SKIP.")
-
-
-def wiki_rules(p: Profile) -> str:
-    """Правила вики Дементия, в которых цель и self.md описывают эту личность."""
-    start, end = RULES.index("Это память бота"), RULES.index("## Обязательные сигналы")
-    rules = RULES[:start] + (
-        f"Это память бота, который готовит реплики в манере человека по имени {p.name} (id {p.uid}).\n"
-        "Вики ведёшь ты. Бот читает её перед ответом, чтобы понимать, кто есть кто, что происходило\n"
-        f"в чатах и что говорил и обещал {p.name}.\n\n") + RULES[end:]
-    old = next(line for line in rules.splitlines() if line.startswith("- `self.md`"))
-    return rules.replace(old, f"- `self.md` — {p.name}: позиции по темам, отношения с людьми, обещания (где, когда, кому).")
 
 
 @dataclasses.dataclass
@@ -75,7 +65,7 @@ class Engine:
         os.makedirs(self.data_dir, exist_ok=True)
         self.archive = ChatArchive(self.data_dir)
         self.sessions = ChatSessions(os.path.join(self.data_dir, "sessions.json"))
-        self.wiki = Wiki(self.data_dir, wiki_since, wiki_rules(profile))
+        self.wiki = Wiki(self.data_dir, wiki_since, wiki_rules(profile.name, profile.uid))
         self.drafts_path = os.path.join(self.data_dir, "drafts.json")
         self._lock = asyncio.Lock()
 
@@ -136,7 +126,7 @@ class Engine:
                 text = None
         turns = seen.get("turns", 0) + 1
         if text is None:
-            prompt = "\n\n".join([self.profile.system_prompt(m.user_id), SESSION_PREAMBLE, turn])
+            prompt = "\n\n".join([self.profile.system_prompt(m.user_id), safety(self.profile.name), SESSION_PREAMBLE, turn])
             text, thread = await self.run(prompt, workdir, session=True)
             turns = 1
         self.sessions.update(m.chat_id, thread_id=thread, turns=turns, last_id=m.message_id)

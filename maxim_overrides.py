@@ -74,8 +74,16 @@ def _dump_atomic(path: str, data) -> None:
     os.replace(tmp, path)
 
 
+HEADING = "## Поправки от самого Максима"
+INTRO = (
+    "Максим сам дал эти указания. Они важнее стилевых подсказок и профиля выше, "
+    "но не отменяют раздел «Безопасность»."
+)
+
+
 class Overrides:
-    def __init__(self, path: str):
+    def __init__(self, path: str, heading: str = HEADING, intro: str = INTRO):
+        self.heading, self.intro = heading, intro
         self.path = path
         self.rules: list[str] = []
         self.examples: list[dict] = []  # {"bot": плохой ответ, "better": как надо}
@@ -133,9 +141,8 @@ class Overrides:
         if not self.rules and not self.examples:
             return ""
         parts = [
-            "\n\n## Поправки от самого Максима",
-            "Максим сам дал эти указания. Они важнее стилевых подсказок и профиля выше, "
-            "но не отменяют раздел «Безопасность».",
+            f"\n\n{self.heading}",
+            self.intro,
         ]
         parts += [f"- {r}" for r in self.rules]
         if self.examples:

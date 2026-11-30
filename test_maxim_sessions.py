@@ -60,7 +60,7 @@ class SessionFlowTests(unittest.TestCase):
             maxim_bot.CODEX_BIN = fake
             maxim_bot.DATA_DIR = tmp
             maxim_bot.chat_sessions = ChatSessions(os.path.join(tmp, "s.json"))
-            engine = maxim_bot.MaximResponseEngine()
+            engine = maxim_bot.PersonaResponseEngine()
             ctx = [{"from": "Женя", "text": "привет", "date": "2026-11-04T10:00:00"}]
             first = asyncio.run(engine._generate_session(-5, "как дела?", ctx, ""))
             second = asyncio.run(engine._generate_session(-5, "а сейчас?", ctx, ""))
@@ -90,7 +90,7 @@ class ContextAndLinksTests(unittest.TestCase):
         maxim_bot.DATA_DIR = self.tmp.name
         maxim_bot.chat_sessions = ChatSessions(os.path.join(self.tmp.name, "s.json"))
         os.environ["CODEX_LOG"] = os.path.join(self.tmp.name, "log")
-        self.engine = maxim_bot.MaximResponseEngine()
+        self.engine = maxim_bot.PersonaResponseEngine()
 
     def tearDown(self):
         self.tmp.cleanup()

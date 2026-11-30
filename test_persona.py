@@ -1,4 +1,5 @@
 import json, os, tempfile, unittest
+from persona.definition import load
 from persona.engine import Engine, Incoming
 from persona.profile import Profile, build
 from persona.sender import NotImplementedSender
@@ -67,3 +68,36 @@ class T(unittest.IsolatedAsyncioTestCase):
         p, dropped = build([path], 1, "N")
         self.assertEqual(p.metrics["messages"], 1); self.assertEqual(dropped, {"пересылка": 1, "вставка": 1})
         self.assertEqual(p.examples[0]["to_uid"], 7)
+
+
+class Definition(unittest.TestCase):
+    def make(self, **config):
+        d = tempfile.mkdtemp()
+        P.save(os.path.join(d, "profile.json"))
+        with open(os.path.join(d, "persona.json"), "w") as f:
+            json.dump(config, f)
+        return load(d)
+
+    def test_default_is_maxim(self):
+        p = load("")
+        self.assertIsNone(p.profile)
+        self.assertTrue(p.cues and p.call.search("Дементию привет"))
+
+    def test_no_maxim_left_in_texts(self):
+        p = self.make(cases={"nom": "Аня", "gen": "Ани", "dat": "Ане"})
+        for text in (p.task, p.extract, p.wiki_rules, p.overrides_heading, p.overrides_intro,
+                     p.system_prompt("", 7)):
+            self.assertNotRegex(text, r"Максим|Дементьев")
+        self.assertIn("от имени Ани", p.extract)
+        self.assertNotIn("Франции", p.task)
+
+    def test_safety_is_kept_even_with_custom_system(self):
+        p = self.make(texts={"system": "Ты Аня."})
+        prompt = p.system_prompt("")
+        self.assertTrue(prompt.startswith("Ты Аня."))
+        self.assertIn("## Безопасность", prompt)
+
+    def test_aliases_and_unknown_fields(self):
+        self.assertTrue(self.make(aliases=["ань?ка"]).call.search("Анька, привет"))
+        with self.assertRaises(ValueError):
+            self.make(alias=["x"])

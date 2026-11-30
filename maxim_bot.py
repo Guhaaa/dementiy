@@ -33,10 +33,11 @@ from dataclasses import dataclass, field
 
 from maxim_archive import ChatArchive, record
 from maxim_wiki import Wiki
-from maxim_overrides import EXTRACT_PROMPT, Correction, Overrides, PendingCorrections, parse_correction
+from maxim_overrides import Correction, Overrides, PendingCorrections, parse_correction
 from maxim_format import md_to_telegram_html
 from maxim_proactive import ProactiveState, build_task, clean_post, next_post_time
 from maxim_sessions import SESSION_PREAMBLE, ChatSessions, build_turn, overrides_hash
+from persona.definition import load as load_persona
 from maxim_style import build_hints, build_system_prompt, choose_film_cues, choose_phrase_cue
 
 from aiogram import Bot, Dispatcher, types
@@ -50,6 +51,10 @@ from aiogram.client.default import DefaultBotProperties
 # ---------------------------------------------------------------------------
 # Конфигурация
 # ---------------------------------------------------------------------------
+
+# Личность: Максим или данные из PERSONA_DIR (persona/definition.py)
+persona = load_persona()
+EXTRACT_PROMPT = persona.extract
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
@@ -118,7 +123,6 @@ REPLY_FORCE_RESPOND = os.getenv("REPLY_FORCE_RESPOND", "1").lower() not in {"0",
 MENTION_FORCE_RESPOND = os.getenv("MENTION_FORCE_RESPOND", "1").lower() not in {"0", "false", "no"}
 # «Дементий» во всех падежах. «Максим»/«Макс» сюда не входят: в чате их несколько.
 URL_RE = re.compile(r"https?://\S+")
-DEMENTIY_RE = re.compile(r"(?<![\w@])@?дементи(?:й|я|ю|ем|и)\b", re.IGNORECASE)
 # Владельцы бота: только они управляют командами и говорят с ботом в личке
 ADMIN_IDS: set[int] = {
     int(x) for x in os.getenv("ADMIN_IDS", "").replace(" ", "").split(",") if x
@@ -213,6 +217,11 @@ TECH_KEYWORDS = [
     "git", "github", "api", "бот", "bot", "алгоритм", "отлад", "тест"
 ]
 
+if persona.top_interlocutors is not None:
+    TOP_INTERLOCUTORS = persona.top_interlocutors
+if persona.tech_keywords is not None:
+    TECH_KEYWORDS = persona.tech_keywords
+
 # ---------------------------------------------------------------------------
 # Детектор триггеров
 # ---------------------------------------------------------------------------
@@ -251,8 +260,8 @@ def detect_trigger(text: str, sender_name: str, sender_id: int) -> TriggerResult
         score += 15
         reasons.append("юмор")
 
-    # 4. Прямое обращение к Максиму/Дементию (+30)
-    if re.search(r'(@максим|максим\b|макс\b)', text_lower) or DEMENTIY_RE.search(text):
+    # 4. Прямое обращение по имени (+30)
+    if persona.address.search(text):
         score += 30
         reasons.append("обращение")
 
@@ -399,7 +408,13 @@ def playwright_mcp_args() -> list[str]:
     ]
 
 
-class MaximResponseEngine:
+def system_prompt(cue, film_cues, section: str) -> str:
+    if persona.profile is None:
+        return build_system_prompt(cue, film_cues, section)
+    return persona.system_prompt(section)
+
+
+class PersonaResponseEngine:
     def __init__(self):
         self.client = None
         self._recent_cues: list[str] = []
@@ -605,7 +620,7 @@ class MaximResponseEngine:
                     logging.getLogger(__name__).warning(f"[SESSION] resume chat={chat_id} не удался: {e}")
             if text is None:
                 prompt = "\n\n".join([
-                    build_system_prompt(None, (), section),
+                    system_prompt(None, (), section),
                     SESSION_PREAMBLE,
                     build_turn(new_messages, user_message, hints, task=task),
                 ])
@@ -625,7 +640,7 @@ class MaximResponseEngine:
         raw = await self._generate_session(
             chat_id, None, channel_context.get_recent(chat_id, 30), "",
             task="\n\n".join(filter(None, [
-                build_task(recent, PROACTIVE_TOPICS.get(chat_id, "")), archive_hint(chat_id),
+                build_task(recent, PROACTIVE_TOPICS.get(chat_id, ""), base=persona.task), archive_hint(chat_id),
                 memory_hint(chat_id),
             ])),
             web_search=True,
@@ -643,8 +658,8 @@ class MaximResponseEngine:
         raw = await self._generate(
             f"Сохранённые поправки:\n{overrides.numbered_rules()}\n\n"
             f"Недавний разговор:\n{history or '(нет)'}\n\n"
-            f"Реплика бота, на которую отвечает Максим: «{bot_text}»\n"
-            f"Сообщение Максима: «{persona_text}»",
+            f"Реплика бота, на которую отвечает {persona.approves}: «{bot_text}»\n"
+            f"Сообщение {persona.title}: «{persona_text}»",
             [],
             EXTRACT_PROMPT,
         )
@@ -667,7 +682,7 @@ class MaximResponseEngine:
         context = context or []
         cue = choose_phrase_cue(
             user_message,
-            probability=STYLE_CUE_PROBABILITY,
+            probability=STYLE_CUE_PROBABILITY if persona.cues else 0.0,
             excluded=self._recent_cues,
         )
         if cue:
@@ -677,7 +692,7 @@ class MaximResponseEngine:
                 "[STYLE-CUE] category=%s phrase=%r", cue.category, cue.text
             )
         film_cues = choose_film_cues(
-            probability=FILM_CUE_PROBABILITY,
+            probability=FILM_CUE_PROBABILITY if persona.cues else 0.0,
             count=FILM_CUE_COUNT,
             excluded=self._recent_film_quotes,
         )
@@ -703,8 +718,8 @@ class MaximResponseEngine:
             return await self._generate_session(
                 chat_id, user_message, context, hints, web_search=web_search, images=images,
             )
-        system_prompt = build_system_prompt(cue, film_cues, overrides.prompt_section())
-        return await self._generate(user_message, context, system_prompt)
+        prompt = system_prompt(cue, film_cues, overrides.prompt_section())
+        return await self._generate(user_message, context, prompt)
 
 
 # ---------------------------------------------------------------------------
@@ -771,9 +786,10 @@ logger = logging.getLogger(__name__)
 bot = Bot(token=TELEGRAM_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
 rate_limiter = RateLimiter()
-overrides = Overrides(os.path.join(DATA_DIR, "overrides.json"))
+overrides = Overrides(
+    os.path.join(DATA_DIR, "overrides.json"), persona.overrides_heading, persona.overrides_intro)
 chat_archive = ChatArchive(DATA_DIR)
-wiki = Wiki(DATA_DIR, WIKI_DAILY_SINCE)
+wiki = Wiki(DATA_DIR, WIKI_DAILY_SINCE, persona.wiki_rules)
 
 
 def neighbors_hint(chat_id: int) -> str:
@@ -817,7 +833,7 @@ def archive_hint(chat_id: int) -> str:
     )
 proactive_state = ProactiveState(os.path.join(DATA_DIR, "proactive.json"))
 chat_sessions = ChatSessions(os.path.join(DATA_DIR, "sessions.json"), CODEX_SESSION_MAX_TURNS)
-response_engine = MaximResponseEngine()
+response_engine = PersonaResponseEngine()
 channel_context = ChannelContext()
 
 # По умолчанию systemd-рестарт сразу возвращает бота в рабочее состояние.
@@ -846,7 +862,7 @@ async def cmd_start(message: types.Message):
     if not await _owner_private(message):
         return
     bot_started = True
-    await message.answer("🤖 Бот Максима запущен. Слушаю канал.")
+    await message.answer(f"🤖 Бот {persona.title} запущен. Слушаю канал.")
 
 
 @dp.message(Command("stop"))
@@ -855,7 +871,7 @@ async def cmd_stop(message: types.Message):
     if not await _owner_private(message):
         return
     bot_started = False
-    await message.answer("🔴 Бот Максима остановлен.")
+    await message.answer(f"🔴 Бот {persona.title} остановлен.")
 
 
 @dp.message(Command("status"))
@@ -945,7 +961,7 @@ async def _propose_correction(
 @dp.callback_query(F.data.startswith("ov:"))
 async def on_correction_button(call: CallbackQuery):
     if call.from_user.id not in PERSONA_IDS:
-        await call.answer("Утверждает только Максим.")
+        await call.answer(f"Утверждает только {persona.approves}.")
         return
     _, action, cid = call.data.split(":")
     item = pending_corrections.pop(cid)
@@ -1198,7 +1214,7 @@ async def _process_message(message: types.Message, *, private: bool = False):
     )
     # Проверяем, упомянули ли бота по @username или по имени «Дементий»
     is_mentioned = MENTION_FORCE_RESPOND and (
-        is_bot_mentioned(text, BOT_USERNAME) or bool(DEMENTIY_RE.search(text))
+        is_bot_mentioned(text, BOT_USERNAME) or bool(persona.call.search(text))
     )
     force_respond = private or is_reply_to_bot or is_mentioned
     # Вложение без подписи: отвечаем, только если обратились к боту
@@ -1235,7 +1251,7 @@ async def _process_message(message: types.Message, *, private: bool = False):
             bot_text = next((m["text"] for m in reversed(context_messages) if m.get("bot")), "")
         if await _propose_correction(message, llm_text, bot_text, context_messages):
             hints.append(
-                "Поправку из этой реплики Максим утвердит кнопками, её не обсуждай. "
+                f"Поправку из этой реплики {persona.approves} утвердит кнопками, её не обсуждай. "
                 "Если кроме поправки в реплике нет вопроса или темы для ответа — верни SKIP."
             )
 
@@ -1505,7 +1521,7 @@ async def main():
     if not TELEGRAM_TOKEN:
         logger.error("TELEGRAM_BOT_TOKEN не задан!")
         return
-    logger.info("🤖 Бот Максима Дементьева запускается...")
+    logger.info(f"🤖 Бот {persona.title} запускается...")
     me = await bot.get_me()
     BOT_ID = me.id
     BOT_USERNAME = me.username
